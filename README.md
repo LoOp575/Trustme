@@ -63,7 +63,7 @@ Image produksi dibangun di GitHub Actions, bukan di VPS. Ini mengurangi beban RA
 
 ### Persiapan VPS Ubuntu
 
-VPS yang sedang disiapkan menggunakan SurferCloud, dengan Docker tersedia. Versi Ubuntu, RAM aktual, port aktif, dan kondisi Nginx tetap harus diperiksa sebelum mengubah server.
+Target VPS yang sudah pernah disiapkan adalah DigitalOcean Ubuntu dengan Docker. Catatan sebelumnya menunjukkan RAM sekitar 954 MiB (kelas 1 GB), sehingga image dibangun di GitHub Actions dan bukan di VPS. Versi Ubuntu, RAM aktual, port aktif, serta kondisi Nginx tetap harus diperiksa ulang sebelum mengubah server.
 
 Clone repository terlebih dahulu, lalu jalankan pemeriksaan read-only:
 

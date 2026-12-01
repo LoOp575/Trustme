@@ -32,6 +32,8 @@ jobs:
         run: node --check scripts/make-owner.mjs
       - name: Check deployment script syntax
         run: bash -n scripts/deploy.sh
+      - name: Check VPS preflight script syntax
+        run: bash -n scripts/vps-preflight.sh
       - name: ESLint
         run: npm run lint
       - name: TypeScript

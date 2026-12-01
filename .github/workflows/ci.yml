@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: trustme-ci-${{ github.ref }}
@@ -26,14 +26,26 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Export resolved npm lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: trustme-package-lock
-          path: package-lock.json
-          if-no-files-found: error
-          retention-days: 1
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Commit initial npm lockfile
+        if: github.event_name == 'push'
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "npm did not generate package-lock.json" >&2
+            exit 1
+          fi
+          if ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: commit reproducible npm lockfile [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: ESLint
         run: npm run lint
       - name: TypeScript

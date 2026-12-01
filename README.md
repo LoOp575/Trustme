@@ -117,7 +117,27 @@ Jika konfigurasi default Nginx masih aktif dan bentrok sebagai `default_server`,
 
 Buka port SSH (22) dan HTTP (80) di firewall/provider. Jangan membuka port 3000 ke internet.
 
-**Penting:** konfigurasi IP-only sengaja memblokir `/login` dan `/admin` karena domain dan HTTPS belum disiapkan. Jangan masukkan kredensial admin melalui HTTP. Setelah domain dipilih, pasang TLS, ubah `server_name` dan `SITE_URL` ke HTTPS, lalu hapus blokir sementara tersebut. Admin baru boleh dibuka setelah HTTPS aktif.
+**Penting:** konfigurasi IP-only sengaja memblokir `/login` dan `/admin` sampai HTTPS aktif. Jangan masukkan kredensial admin melalui HTTP.
+
+### HTTPS sementara tanpa domain
+
+Let's Encrypt sekarang menerbitkan sertifikat untuk alamat IPv4 publik. Sertifikat IP memakai profil *short-lived* dengan masa berlaku sekitar 6 hari, sehingga pembaruan otomatis wajib aktif. Certbot 5.4.0 atau lebih baru mendukungnya, tetapi Nginx harus dimuat ulang melalui deploy hook setelah sertifikat diperbarui. Lihat [pengumuman Let's Encrypt](https://letsencrypt.org/2026/01/15/6day-and-ip-address-certificates-are-generally-available) dan [panduan Certbot](https://letsencrypt.org/2026/03/11/shorter-certs-certbot).
+
+Setelah Supabase sudah dikonfigurasi di `.env.production`, port 80 dapat diakses dari internet, dan konfigurasi Nginx HTTP di atas aktif:
+
+```bash
+sudo snap install --classic certbot
+if [ ! -e /usr/local/bin/certbot ]; then sudo ln -s /snap/bin/certbot /usr/local/bin/certbot; fi
+sudo bash scripts/enable-ip-tls.sh IP_PUBLIK_VPS EMAIL_AKTIF
+```
+
+Skrip menguji validasi staging terlebih dahulu, meminta sertifikat IP, memasang deploy hook untuk reload Nginx, mengaktifkan timer Certbot, menguji pembaruan, mengubah `SITE_URL` menjadi HTTPS, lalu memeriksa endpoint health. IP publik harus stabil. Pantau timer dengan:
+
+```bash
+systemctl list-timers --all | grep -i certbot
+```
+
+Dengan sertifikat IP aktif, login dan admin dapat dibuka melalui HTTPS tanpa membeli domain dulu. Saat domain dipilih, kita ganti konfigurasi ini dengan sertifikat domain biasa dan URL kanonis baru.
 
 ## Security
 
@@ -156,7 +176,7 @@ Buka port SSH (22) dan HTTP (80) di firewall/provider. Jangan membuka port 3000 
 - [ ] Owner account bootstrap against live Supabase
 - [ ] Public image upload
 - [ ] Public corrections workflow
-- [ ] HTTPS/domain activation
+- [ ] HTTPS activation (temporary IP certificate or final domain)
 - [ ] VPS deployment and live smoke test
 - [ ] Backup and monitoring
 
@@ -164,6 +184,6 @@ Buka port SSH (22) dan HTTP (80) di firewall/provider. Jangan membuka port 3000 
 
 - Supabase organization currently has two active Free projects. The platform returned a $0 project quote but rejected another project due to the active-project limit. No existing project was paused or modified.
 - VPS is known to be a SurferCloud Ubuntu server with Docker available; its public IP, exact OS release, SSH access details, and Nginx status still need verification.
-- Domain intentionally remains undecided. Until HTTPS is configured, the temporary Nginx config blocks owner login and admin routes.
+- Domain intentionally remains undecided. A temporary Let's Encrypt IP certificate is prepared as an HTTPS path, but it has not been requested or installed.
 
 No production database migration or deployment has been claimed as complete until it has been executed and verified.

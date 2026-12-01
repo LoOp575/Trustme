@@ -115,7 +115,7 @@ sudo systemctl reload nginx
 
 Jika konfigurasi default Nginx masih aktif dan bentrok sebagai `default_server`, periksa dulu sebelum menonaktifkannya. Jangan menghapus konfigurasi situs lain yang sedang dipakai.
 
-Buka port SSH (22) dan HTTP (80) di firewall/provider. Jangan membuka port 3000 ke internet.
+Buka port SSH (22) dan HTTP (80) di firewall/provider. Buka HTTPS (443) sebelum menjalankan skrip sertifikat IP. Jangan membuka port 3000 ke internet.
 
 **Penting:** konfigurasi IP-only sengaja memblokir `/login` dan `/admin` sampai HTTPS aktif. Jangan masukkan kredensial admin melalui HTTP.
 

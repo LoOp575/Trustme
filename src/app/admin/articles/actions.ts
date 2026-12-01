@@ -159,6 +159,10 @@ export async function updateSourceVerificationAction(formData: FormData) {
   const verification = allowedVerification.includes(stateValue as (typeof allowedVerification)[number])
     ? stateValue : "unverified";
 
+  const { data: article } = await supabase.from("articles").select("status")
+    .eq("id", articleId).maybeSingle();
+  if (!article || article.status !== "draft") redirect(`/admin/articles/${articleId}/edit?error=locked`);
+
   const { error } = await supabase.from("article_sources").update({ verification })
     .eq("id", sourceId).eq("article_id", articleId);
   if (error) redirect(`/admin/articles/${articleId}/edit?error=source-save`);
@@ -203,11 +207,11 @@ export async function publishArticleAction(formData: FormData) {
     redirect(`/admin/articles/${articleId}/edit?error=content-required`);
   }
 
-  const { error } = await supabase.from("articles").update({
+  const { data: publishedArticle, error } = await supabase.from("articles").update({
     status: "published", published_at: new Date().toISOString(), updated_by: user.id,
-  }).eq("id", articleId).eq("status", "draft");
+  }).eq("id", articleId).eq("status", "draft").select("id").maybeSingle();
 
-  if (error) redirect(`/admin/articles/${articleId}/edit?error=publish`);
+  if (error || !publishedArticle) redirect(`/admin/articles/${articleId}/edit?error=publish`);
   refreshArticle(articleId);
   redirect(`/admin/articles/${articleId}/edit?saved=published`);
 }
@@ -217,11 +221,11 @@ export async function archiveArticleAction(formData: FormData) {
   const articleId = String(formData.get("article_id") ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(articleId)) redirect("/admin/articles");
 
-  const { error } = await supabase.from("articles").update({
+  const { data: archivedArticle, error } = await supabase.from("articles").update({
     status: "archived", updated_by: user.id,
-  }).eq("id", articleId).eq("status", "published");
+  }).eq("id", articleId).eq("status", "published").select("id").maybeSingle();
 
-  if (error) redirect(`/admin/articles/${articleId}/edit?error=archive`);
+  if (error || !archivedArticle) redirect(`/admin/articles/${articleId}/edit?error=archive`);
   refreshArticle(articleId);
   redirect("/admin/articles?saved=archived");
 }

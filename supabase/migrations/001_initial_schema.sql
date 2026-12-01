@@ -120,6 +120,8 @@ create table public.audit_logs (
 );
 
 create index articles_published_at_idx on public.articles (published_at desc) where status = 'published';
+create index articles_updated_at_idx on public.articles (updated_at desc);
+create index article_sources_article_verification_idx on public.article_sources (article_id, verification);
 create index articles_category_published_idx on public.articles (category_id, published_at desc) where status = 'published';
 create index articles_author_published_idx on public.articles (author_id, published_at desc) where status = 'published';
 create index articles_featured_idx on public.articles (published_at desc) where status = 'published' and is_featured;

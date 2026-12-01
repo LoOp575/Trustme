@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://trustme.id";
+  const siteUrl = process.env.SITE_URL || "https://trustme.id";
   const base = siteUrl.replace(/\/$/, "");
   const entries: MetadataRoute.Sitemap = [{
     url: base,

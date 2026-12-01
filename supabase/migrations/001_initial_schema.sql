@@ -179,7 +179,7 @@ create policy "public_read_published_article_tags" on public.article_tags for se
 using (exists (
   select 1 from public.articles a where a.id = article_tags.article_id
   and a.status = 'published' and a.published_at <= now()
-));
+) and verification in ('reviewed', 'verified', 'disputed'));
 create policy "public_read_published_article_sources" on public.article_sources for select to anon, authenticated
 using (exists (
   select 1 from public.articles a where a.id = article_sources.article_id

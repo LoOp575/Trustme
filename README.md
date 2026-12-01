@@ -63,24 +63,25 @@ Image produksi dibangun di GitHub Actions, bukan di VPS. Ini mengurangi beban RA
 
 ### Persiapan VPS Ubuntu
 
-Pastikan Docker Engine dan Docker Compose plugin sudah terpasang. Docker sudah tersedia di VPS yang sedang dipersiapkan. Sebelum mengubah server, jalankan pemeriksaan read-only:
+VPS yang sedang disiapkan menggunakan SurferCloud, dengan Docker tersedia. Versi Ubuntu, RAM aktual, port aktif, dan kondisi Nginx tetap harus diperiksa sebelum mengubah server.
+
+Clone repository terlebih dahulu, lalu jalankan pemeriksaan read-only:
 
 ```bash
-cd /opt/trustme
-bash scripts/vps-preflight.sh
-```
-
-Skrip hanya membaca kondisi OS, RAM, disk, Docker, Nginx, port, firewall, dan alamat IPv4 publik. Tidak ada konfigurasi yang diubah. Jika repository belum di-clone, unduh skrip tersebut dari repository atau jalankan setelah langkah clone pertama.
-
-Pasang Nginx pada host:
-
-```bash
-sudo apt update
-sudo apt install -y nginx
 sudo mkdir -p /opt/trustme
 sudo chown "$USER":"$USER" /opt/trustme
 git clone https://github.com/LoOp575/Trustme.git /opt/trustme
 cd /opt/trustme
+bash scripts/vps-preflight.sh
+```
+
+Skrip hanya membaca kondisi OS, RAM, disk, Docker, Nginx, port, firewall, dan alamat IPv4 publik. Tidak ada konfigurasi yang diubah. Periksa hasilnya sebelum melanjutkan.
+
+Pasang Nginx jika belum tersedia:
+
+```bash
+sudo apt update
+sudo apt install -y nginx
 cp .env.production.example .env.production
 nano .env.production
 ```

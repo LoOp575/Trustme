@@ -34,6 +34,8 @@ jobs:
         run: bash -n scripts/deploy.sh
       - name: Check VPS preflight script syntax
         run: bash -n scripts/vps-preflight.sh
+      - name: Check IP TLS setup script syntax
+        run: bash -n scripts/enable-ip-tls.sh
       - name: ESLint
         run: npm run lint
       - name: TypeScript

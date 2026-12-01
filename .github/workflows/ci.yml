@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: trustme-ci-${{ github.ref }}
@@ -25,27 +25,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
-      - name: Commit initial npm lockfile
-        if: github.event_name == 'push'
-        run: |
-          if [ ! -f package-lock.json ]; then
-            echo "npm did not generate package-lock.json" >&2
-            exit 1
-          fi
-          if ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore: commit reproducible npm lockfile [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+        run: npm ci --no-audit --no-fund
+      - name: Check owner bootstrap script syntax
+        run: node --check scripts/make-owner.mjs
       - name: ESLint
         run: npm run lint
       - name: TypeScript

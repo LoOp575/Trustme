@@ -76,7 +76,7 @@ export default async function EditArticlePage({ params, searchParams }: EditArti
       {query.error && messages[query.error] ? <p className="admin-error" role="alert">{messages[query.error]}</p> : null}
       {query.saved && savedMessages[query.saved] ? <p className="admin-notice" role="status">{savedMessages[query.saved]}</p> : null}
 
-      <form action={updateArticleAction} className="admin-editor-form">
+      <form action={updateArticleAction} className="admin-editor-form" noValidate>
         <input type="hidden" name="article_id" value={article.id} />
         <div className="admin-editor-main">
           <label htmlFor="title">Judul artikel</label>
@@ -148,7 +148,7 @@ export default async function EditArticlePage({ params, searchParams }: EditArti
         ) : <div className="admin-empty admin-source-empty"><strong>Belum ada sumber.</strong><p>Tambahkan dokumen, data, wawancara, atau laporan media yang mendukung artikel.</p></div>}
 
         {isDraft ? (
-          <form action={addArticleSourceAction} className="admin-add-source-form">
+          <form action={addArticleSourceAction} className="admin-add-source-form" noValidate>
             <input type="hidden" name="article_id" value={id} />
             <h3>Tambah sumber</h3>
             <label htmlFor="source_name">Nama sumber</label>

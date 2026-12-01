@@ -135,6 +135,75 @@ for each row execute function public.set_updated_at();
 create trigger articles_set_updated_at before update on public.articles
 for each row execute function public.set_updated_at();
 
+-- Enforce the editorial publication gate at database level as defense in depth.
+create or replace function public.enforce_article_publish_requirements()
+returns trigger language plpgsql set search_path = public as $
+begin
+  if new.status = 'published' then
+    if length(trim(coalesce(new.excerpt, ''))) < 20 then
+      raise exception 'Published articles require an excerpt of at least 20 characters'
+        using errcode = '23514';
+    end if;
+    if length(trim(coalesce(new.content_md, ''))) < 120 then
+      raise exception 'Published articles require content of at least 120 characters'
+        using errcode = '23514';
+    end if;
+    if not exists (
+      select 1 from public.article_sources s
+      where s.article_id = new.id and s.verification = 'verified'
+    ) then
+      raise exception 'Published articles require at least one verified source'
+        using errcode = '23514';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+create trigger articles_require_publication_evidence
+before insert or update of status, title, excerpt, content_md on public.articles
+for each row execute function public.enforce_article_publish_requirements();
+
+-- Keep at least one verified reference attached to every published article.
+create or replace function public.prevent_removing_last_verified_source()
+returns trigger language plpgsql set search_path = public as $
+declare
+  removes_verified boolean := false;
+begin
+  if tg_op = 'DELETE' then
+    removes_verified := old.verification = 'verified';
+  else
+    removes_verified := old.verification = 'verified'
+      and (new.verification <> 'verified' or new.article_id <> old.article_id);
+  end if;
+
+  if removes_verified
+    and exists (
+      select 1 from public.articles a
+      where a.id = old.article_id and a.status = 'published'
+    )
+    and not exists (
+      select 1 from public.article_sources s
+      where s.article_id = old.article_id
+        and s.id <> old.id
+        and s.verification = 'verified'
+    )
+  then
+    raise exception 'A published article must retain at least one verified source'
+      using errcode = '23514';
+  end if;
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$;
+
+create trigger article_sources_keep_published_evidence
+before delete or update of article_id, verification on public.article_sources
+for each row execute function public.prevent_removing_last_verified_source();
+
 create or replace function public.capture_article_revision()
 returns trigger language plpgsql set search_path = public as $$
 begin

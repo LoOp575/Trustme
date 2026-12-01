@@ -86,4 +86,4 @@ Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metada
 - [x] Sitemap dinamis dan metadata artikel
 - [ ] Backup, monitoring, dan deployment VPS
 
-Belum ada migration yang dijalankan ke proyek Supabase dan belum ada deployment produksi. Build/lint/typecheck belum berhasil dijalankan pada runner karena koneksi GitHub/DNS tidak tersedia di lingkungan pemeriksaan ini. Jalankan pemeriksaan lokal sebelum deploy.
+Status verifikasi terakhir: GitHub Actions berhasil menjalankan ESLint, TypeScript typecheck, dan production build pada commit `9b68ddc`. Migration belum dijalankan ke proyek Supabase dan belum ada deployment produksi. File lock npm belum dikomit; buat dan tinjau `package-lock.json` sebelum proses rilis agar instalasi produksi reproducible.

@@ -161,26 +161,26 @@ revoke all on public.authors, public.categories, public.tags, public.articles,
 
 grant usage on schema public to anon, authenticated;
 grant select on public.authors, public.categories, public.tags, public.articles,
-  public.article_tags, public.article_sources to anon;
+  public.article_tags, public.article_sources to anon, authenticated;
 
 grant select, insert, update, delete on public.authors, public.categories, public.tags,
-  public.articles, public.article_tags, public.article_sources,
-  public.article_revisions, public.media_assets, public.audit_logs to authenticated;
+  public.articles, public.article_tags, public.article_sources, public.media_assets to authenticated;
+grant select, insert on public.article_revisions, public.audit_logs to authenticated;
 grant usage, select on sequence public.audit_logs_id_seq to authenticated;
 
-create policy "public_read_active_authors" on public.authors for select to anon
+create policy "public_read_active_authors" on public.authors for select to anon, authenticated
 using (is_active);
-create policy "public_read_active_categories" on public.categories for select to anon
+create policy "public_read_active_categories" on public.categories for select to anon, authenticated
 using (is_active);
 create policy "public_read_tags" on public.tags for select to anon using (true);
-create policy "public_read_published_articles" on public.articles for select to anon
+create policy "public_read_published_articles" on public.articles for select to anon, authenticated
 using (status = 'published' and published_at <= now());
-create policy "public_read_published_article_tags" on public.article_tags for select to anon
+create policy "public_read_published_article_tags" on public.article_tags for select to anon, authenticated
 using (exists (
   select 1 from public.articles a where a.id = article_tags.article_id
   and a.status = 'published' and a.published_at <= now()
 ));
-create policy "public_read_published_article_sources" on public.article_sources for select to anon
+create policy "public_read_published_article_sources" on public.article_sources for select to anon, authenticated
 using (exists (
   select 1 from public.articles a where a.id = article_sources.article_id
   and a.status = 'published' and a.published_at <= now()
@@ -204,14 +204,16 @@ with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
 create policy "owner_manage_article_sources" on public.article_sources for all to authenticated
 using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner')
 with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
-create policy "owner_manage_article_revisions" on public.article_revisions for all to authenticated
-using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner')
+create policy "owner_read_article_revisions" on public.article_revisions for select to authenticated
+using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
+create policy "owner_insert_article_revisions" on public.article_revisions for insert to authenticated
 with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
 create policy "owner_manage_media_assets" on public.media_assets for all to authenticated
 using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner')
 with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
-create policy "owner_manage_audit_logs" on public.audit_logs for all to authenticated
-using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner')
+create policy "owner_read_audit_logs" on public.audit_logs for select to authenticated
+using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
+create policy "owner_insert_audit_logs" on public.audit_logs for insert to authenticated
 with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner');
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

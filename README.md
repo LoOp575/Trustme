@@ -77,11 +77,13 @@ Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metada
 - [x] Tambah/hapus sumber
 - [x] Status verifikasi sumber
 - [x] Pemeriksaan syarat publikasi dan arsip
-- [ ] Halaman detail artikel publik dan halaman kategori
+- [x] Halaman detail artikel publik
+- [x] Halaman kategori dinamis
+- [x] Homepage mengambil artikel terbit dari database
 - [ ] Editor Markdown dengan preview
 - [ ] Unggah media
 - [ ] Pengelolaan koreksi dan revisi yang terlihat publik
-- [ ] Sitemap dinamis dan metadata artikel
+- [x] Sitemap dinamis dan metadata artikel
 - [ ] Backup, monitoring, dan deployment VPS
 
 Belum ada migration yang dijalankan ke proyek Supabase dan belum ada deployment produksi. Build/lint/typecheck belum berhasil dijalankan pada runner karena koneksi GitHub/DNS tidak tersedia di lingkungan pemeriksaan ini. Jalankan pemeriksaan lokal sebelum deploy.

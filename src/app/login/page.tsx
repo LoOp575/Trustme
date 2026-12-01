@@ -54,7 +54,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         {errorMessage ? <p className="auth-error" role="alert">{errorMessage}</p> : null}
 
-        <form action={signInAction} className="auth-form">
+        <form action={signInAction} className="auth-form" noValidate>
           <label htmlFor="email">Email</label>
           <input id="email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nama@domain.com" />
           <label htmlFor="password">Kata sandi</label>

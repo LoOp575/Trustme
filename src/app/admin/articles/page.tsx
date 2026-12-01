@@ -31,7 +31,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
         {articles && articles.length > 0 ? (
           <div className="admin-table-scroll">
             <table className="admin-table">
-              <thead><tr><th>Judul</th><th>Jenis</th><th>Status</th><th>Diperbarui</th></tr></thead>
+              <thead><tr><th>Judul</th><th>Jenis</th><th>Status</th><th>Diperbarui</th><th>Aksi</th></tr></thead>
               <tbody>
                 {articles.map((article) => (
                   <tr key={article.id}>
@@ -39,6 +39,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
                     <td>{kindLabels[article.kind] ?? article.kind}</td>
                     <td><span className={`admin-status status-${article.status}`}>{statusLabels[article.status] ?? article.status}</span></td>
                     <td>{new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(article.updated_at))}</td>
+                    <td><Link className="admin-row-link" href={`/admin/articles/${article.id}/edit`}>Buka naskah →</Link></td>
                   </tr>
                 ))}
               </tbody>

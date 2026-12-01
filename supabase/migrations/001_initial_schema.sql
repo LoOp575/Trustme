@@ -166,7 +166,7 @@ for each row execute function public.enforce_article_publish_requirements();
 
 -- Keep at least one verified reference attached to every published article.
 create or replace function public.prevent_removing_last_verified_source()
-returns trigger language plpgsql set search_path = public as $
+returns trigger language plpgsql set search_path = public as $$
 declare
   removes_verified boolean := false;
 begin

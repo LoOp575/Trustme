@@ -21,16 +21,26 @@ const errorMessages: Record<string, string> = {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const hasSupabaseConfig =
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 
-  if (user?.app_metadata?.role === "owner") {
-    redirect("/admin");
+  if (hasSupabaseConfig) {
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user?.app_metadata?.role === "owner") {
+      redirect("/admin");
+    }
   }
 
-  const errorMessage = params.error ? errorMessages[params.error] : undefined;
+  const errorMessage = !hasSupabaseConfig
+    ? errorMessages.configuration
+    : params.error
+      ? errorMessages[params.error]
+      : undefined;
 
   return (
     <main className="auth-page">
@@ -46,28 +56,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         <form action={signInAction} className="auth-form">
           <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-            maxLength={254}
-            placeholder="nama@domain.com"
-          />
-
+          <input id="email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nama@domain.com" />
           <label htmlFor="password">Kata sandi</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            maxLength={256}
-            placeholder="Kata sandi akun"
-          />
-
-          <button type="submit">Masuk ke dashboard</button>
+          <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={256} placeholder="Kata sandi akun" />
+          <button type="submit" disabled={!hasSupabaseConfig}>Masuk ke dashboard</button>
         </form>
 
         <a className="auth-back" href="/">← Kembali ke TrustMe</a>

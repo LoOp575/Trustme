@@ -183,10 +183,13 @@ using (exists (
   and a.status = 'published' and a.published_at <= now()
 ) and verification in ('reviewed', 'verified', 'disputed'));
 create policy "public_read_published_article_sources" on public.article_sources for select to anon, authenticated
-using (exists (
-  select 1 from public.articles a where a.id = article_sources.article_id
-  and a.status = 'published' and a.published_at <= now()
-));
+using (
+  verification in ('reviewed', 'verified', 'disputed')
+  and exists (
+    select 1 from public.articles a where a.id = article_sources.article_id
+    and a.status = 'published' and a.published_at <= now()
+  )
+);
 
 create policy "owner_manage_authors" on public.authors for all to authenticated
 using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'owner')

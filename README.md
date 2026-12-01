@@ -86,4 +86,4 @@ Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metada
 - [x] Sitemap dinamis dan metadata artikel
 - [ ] Backup, monitoring, dan deployment VPS
 
-Status verifikasi terakhir: GitHub Actions berhasil menjalankan ESLint, TypeScript typecheck, dan production build pada commit `9b68ddc`. Migration belum dijalankan ke proyek Supabase dan belum ada deployment produksi. File lock npm belum dikomit; buat dan tinjau `package-lock.json` sebelum proses rilis agar instalasi produksi reproducible.
+Status verifikasi terakhir: GitHub Actions berhasil menjalankan ESLint, TypeScript typecheck, dan production build pada commit `9b68ddc`. Migration belum dijalankan ke proyek Supabase dan belum ada deployment produksi. `package-lock.json` sudah dikomit dan workflow CI berikutnya menggunakan `npm ci` untuk menguji instalasi yang terkunci.

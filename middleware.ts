@@ -1,6 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function redirectWithSessionCookies(url: URL, response: NextResponse) {
+  const redirectResponse = NextResponse.redirect(url);
+  response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+  return redirectResponse;
+}
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -35,11 +41,14 @@ export async function middleware(request: NextRequest) {
 
   if (request.nextUrl.pathname.startsWith("/admin")) {
     if (!user) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      return redirectWithSessionCookies(new URL("/login", request.url), response);
     }
 
     if (user.app_metadata?.role !== "owner") {
-      return NextResponse.redirect(new URL("/login?error=unauthorized", request.url));
+      return redirectWithSessionCookies(
+        new URL("/login?error=unauthorized", request.url),
+        response,
+      );
     }
   }
 

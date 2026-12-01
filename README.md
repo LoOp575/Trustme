@@ -27,7 +27,7 @@ Portal berita independen Indonesia untuk berita orisinal, kurasi terverifikasi, 
 
 1. Install Node.js 22 LTS.
 2. Salin `.env.example` menjadi `.env.local`.
-3. Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, dan `NEXT_PUBLIC_SITE_URL`.
+3. Isi `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, dan `SITE_URL`.
 4. Jalankan `npm ci`.
 5. Jalankan `npm run dev`.
 
@@ -44,7 +44,7 @@ npm run build
 1. Buat proyek Supabase khusus TrustMe pada organisasi dan region yang disepakati.
 2. Tinjau lalu jalankan migration `supabase/migrations/001_initial_schema.sql` pada proyek development, bukan langsung pada database produksi.
 3. Buat akun pemilik redaksi melalui Supabase Auth dan konfirmasi emailnya.
-4. Isi `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `OWNER_EMAIL` di `.env.local`.
+4. Isi `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `OWNER_EMAIL` di `.env.local`.
 5. Jalankan `npm run auth:make-owner`. Skrip server-side menetapkan `app_metadata.role = owner` melalui Supabase Admin API.
 6. Hapus `SUPABASE_SERVICE_ROLE_KEY` dan `OWNER_EMAIL` dari environment aplikasi setelah role berhasil ditetapkan. Jangan pernah menaruh service-role key di variabel `NEXT_PUBLIC_*`, kode browser, atau repository.
 7. Keluar lalu masuk kembali agar sesi memperoleh klaim terbaru.
@@ -77,9 +77,9 @@ nano .env.production
 ```
 
 Isi `.env.production`:
-- `NEXT_PUBLIC_SUPABASE_URL`: kosongkan sampai proyek TrustMe tersedia.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: kosongkan sampai proyek TrustMe tersedia.
-- `NEXT_PUBLIC_SITE_URL`: gunakan `http://IP_PUBLIK_VPS` untuk preview sementara.
+- `SUPABASE_URL`: kosongkan sampai proyek TrustMe tersedia.
+- `SUPABASE_PUBLISHABLE_KEY`: kosongkan sampai proyek TrustMe tersedia.
+- `SITE_URL`: gunakan `http://IP_PUBLIK_VPS` untuk preview sementara.
 
 File ini hanya berada di VPS dan tidak boleh dikomit.
 
@@ -107,7 +107,7 @@ Jika konfigurasi default Nginx masih aktif dan bentrok sebagai `default_server`,
 
 Buka port SSH (22) dan HTTP (80) di firewall/provider. Jangan membuka port 3000 ke internet.
 
-**Penting:** konfigurasi IP-only sengaja memblokir `/login` dan `/admin` karena domain dan HTTPS belum disiapkan. Jangan masukkan kredensial admin melalui HTTP. Setelah domain dipilih, pasang TLS, ubah `server_name` dan `NEXT_PUBLIC_SITE_URL` ke HTTPS, lalu hapus blokir sementara tersebut. Admin baru boleh dibuka setelah HTTPS aktif.
+**Penting:** konfigurasi IP-only sengaja memblokir `/login` dan `/admin` karena domain dan HTTPS belum disiapkan. Jangan masukkan kredensial admin melalui HTTP. Setelah domain dipilih, pasang TLS, ubah `server_name` dan `SITE_URL` ke HTTPS, lalu hapus blokir sementara tersebut. Admin baru boleh dibuka setelah HTTPS aktif.
 
 ## Security
 

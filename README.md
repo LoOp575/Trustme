@@ -9,9 +9,9 @@ Portal berita independen Indonesia untuk berita orisinal, kurasi terverifikasi, 
 - Next.js App Router + TypeScript
 - Supabase PostgreSQL, Auth, dan Storage
 - Node.js 22 LTS
-- Ubuntu VPS + Nginx + systemd
-- Cloudflare DNS/CDN/TLS
-- GitHub
+- Docker multi-stage image + Docker Compose
+- GitHub Actions + GitHub Container Registry (GHCR)
+- Ubuntu VPS + Nginx reverse proxy
 
 ## Model redaksi
 
@@ -19,6 +19,7 @@ Portal berita independen Indonesia untuk berita orisinal, kurasi terverifikasi, 
 - Naskah baru disimpan sebagai draft.
 - Draft tidak ditampilkan di situs publik.
 - Artikel hanya dapat diterbitkan setelah memiliki ringkasan, isi, dan minimal satu sumber berstatus terverifikasi.
+- Persyaratan publikasi diperiksa di Server Action dan ditegakkan ulang oleh trigger PostgreSQL.
 - Setiap perubahan artikel membuat snapshot riwayat revisi melalui trigger database.
 - Sumber dan status verifikasi dikelola dari ruang redaksi.
 
@@ -27,7 +28,7 @@ Portal berita independen Indonesia untuk berita orisinal, kurasi terverifikasi, 
 1. Install Node.js 22 LTS.
 2. Salin `.env.example` menjadi `.env.local`.
 3. Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, dan `NEXT_PUBLIC_SITE_URL`.
-4. Jalankan `npm install`.
+4. Jalankan `npm ci`.
 5. Jalankan `npm run dev`.
 
 Pemeriksaan proyek:
@@ -40,25 +41,85 @@ npm run build
 
 ## Supabase setup
 
-1. Buat proyek Supabase untuk lingkungan development terlebih dahulu.
+1. Buat proyek Supabase khusus TrustMe pada organisasi dan region yang disepakati.
 2. Tinjau lalu jalankan migration `supabase/migrations/001_initial_schema.sql` pada proyek development, bukan langsung pada database produksi.
-3. Buat akun pemilik redaksi melalui Supabase Auth.
-4. Salin `.env.example` menjadi `.env.local`, lalu isi `SUPABASE_SERVICE_ROLE_KEY` dan `OWNER_EMAIL` dengan service-role key proyek development dan email akun pemilik yang sudah dibuat serta dikonfirmasi.
-5. Jalankan `npm run auth:make-owner`. Skrip server-side mencari akun berdasarkan email dan menetapkan `app_metadata.role = owner` melalui Supabase Admin API. Skrip tidak menampilkan atau menyimpan service-role key.
-6. Hapus `SUPABASE_SERVICE_ROLE_KEY` dan `OWNER_EMAIL` dari environment setelah role berhasil ditetapkan, atau simpan hanya di secret manager yang tepercaya. Jangan pernah menaruh service-role key di variabel `NEXT_PUBLIC_*`, kode browser, atau repository.
+3. Buat akun pemilik redaksi melalui Supabase Auth dan konfirmasi emailnya.
+4. Isi `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, dan `OWNER_EMAIL` di `.env.local`.
+5. Jalankan `npm run auth:make-owner`. Skrip server-side menetapkan `app_metadata.role = owner` melalui Supabase Admin API.
+6. Hapus `SUPABASE_SERVICE_ROLE_KEY` dan `OWNER_EMAIL` dari environment aplikasi setelah role berhasil ditetapkan. Jangan pernah menaruh service-role key di variabel `NEXT_PUBLIC_*`, kode browser, atau repository.
 7. Keluar lalu masuk kembali agar sesi memperoleh klaim terbaru.
 
-Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metadata`. Jangan menaruh service-role key di variabel `NEXT_PUBLIC_*` atau kode browser.
+Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metadata`.
+
+## VPS deployment (temporary IP preview)
+
+Image produksi dibangun di GitHub Actions, bukan di VPS. Ini mengurangi beban RAM saat build pada server kecil.
+
+### GitHub Container Registry
+
+1. Push ke `main` akan menjalankan lint, typecheck, production build, lalu menerbitkan image `ghcr.io/loop575/trustme:latest`.
+2. Setelah image pertama terbit, buka [GitHub Packages](https://github.com/LoOp575/Trustme/pkgs/container/trustme).
+3. Buka Package settings lalu ubah visibility menjadi **Public** agar VPS dapat melakukan pull tanpa token registry. Jangan ubah visibility repository jika tidak diperlukan.
+
+### Persiapan VPS Ubuntu
+
+Pastikan Docker Engine dan Docker Compose plugin sudah terpasang. Docker sudah tersedia di VPS yang sedang dipersiapkan. Pasang Nginx pada host:
+
+```bash
+sudo apt update
+sudo apt install -y nginx
+sudo mkdir -p /opt/trustme
+sudo chown "$USER":"$USER" /opt/trustme
+git clone https://github.com/LoOp575/Trustme.git /opt/trustme
+cd /opt/trustme
+cp .env.production.example .env.production
+nano .env.production
+```
+
+Isi `.env.production`:
+- `NEXT_PUBLIC_SUPABASE_URL`: kosongkan sampai proyek TrustMe tersedia.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: kosongkan sampai proyek TrustMe tersedia.
+- `NEXT_PUBLIC_SITE_URL`: gunakan `http://IP_PUBLIK_VPS` untuk preview sementara.
+
+File ini hanya berada di VPS dan tidak boleh dikomit.
+
+### Jalankan aplikasi
+
+Setelah package GHCR sudah Public dan image `latest` berhasil diterbitkan:
+
+```bash
+cd /opt/trustme
+bash scripts/deploy.sh
+```
+
+Aplikasi hanya bind ke `127.0.0.1:3000`, bukan ke seluruh interface publik. Health check tersedia di `/api/health`.
+
+### Nginx untuk preview IP
+
+```bash
+sudo cp /opt/trustme/deploy/nginx/trustme.conf /etc/nginx/sites-available/trustme
+sudo ln -s /etc/nginx/sites-available/trustme /etc/nginx/sites-enabled/trustme
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+Jika konfigurasi default Nginx masih aktif dan bentrok sebagai `default_server`, periksa dulu sebelum menonaktifkannya. Jangan menghapus konfigurasi situs lain yang sedang dipakai.
+
+Buka port SSH (22) dan HTTP (80) di firewall/provider. Jangan membuka port 3000 ke internet.
+
+**Penting:** konfigurasi IP-only sengaja memblokir `/login` dan `/admin` karena domain dan HTTPS belum disiapkan. Jangan masukkan kredensial admin melalui HTTP. Setelah domain dipilih, pasang TLS, ubah `server_name` dan `NEXT_PUBLIC_SITE_URL` ke HTTPS, lalu hapus blokir sementara tersebut. Admin baru boleh dibuka setelah HTTPS aktif.
 
 ## Security
 
 - Halaman `/admin` diperiksa melalui middleware dan layout server.
 - Server actions memeriksa kembali sesi dan role pemilik sebelum mutasi.
 - Supabase RLS menjadi lapisan otorisasi database.
+- Role pemilik berada di `app_metadata`, bukan `user_metadata` yang dapat diedit pengguna.
+- Trigger database menolak publikasi tanpa isi dan sumber terverifikasi serta mencegah penghapusan sumber terverifikasi terakhir dari artikel terbit.
 - URL sumber hanya menerima protokol HTTP/HTTPS.
 - Perubahan artikel disimpan dalam tabel `article_revisions`.
-- Jangan commit `.env.local`, password database, Supabase secret/service-role key, atau kredensial VPS.
-- Gunakan HTTPS dan jangan membuka port aplikasi Node.js secara langsung ke publik.
+- Jangan commit `.env.local`, `.env.production`, password database, Supabase secret/service-role key, atau kredensial VPS.
+- Gunakan HTTPS sebelum mengaktifkan login/admin untuk publik.
 
 ## Current implementation
 
@@ -69,18 +130,30 @@ Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metada
 - [x] Proteksi route admin
 - [x] Dashboard ringkasan redaksi
 - [x] Daftar artikel
-- [x] Pembuatan draft
-- [x] Edit naskah dan kategori
-- [x] Tambah/hapus sumber
-- [x] Status verifikasi sumber
+- [x] Pembuatan draft dan edit naskah
+- [x] Tambah/hapus sumber dan status verifikasi
 - [x] Pemeriksaan syarat publikasi dan arsip
 - [x] Halaman detail artikel publik
 - [x] Halaman kategori dinamis
 - [x] Homepage mengambil artikel terbit dari database
-- [ ] Editor Markdown dengan preview
-- [ ] Unggah media
-- [ ] Pengelolaan koreksi dan revisi yang terlihat publik
 - [x] Sitemap dinamis dan metadata artikel
-- [ ] Backup, monitoring, dan deployment VPS
+- [x] Database-level publication gate
+- [x] Docker production image dan Compose
+- [x] Nginx IP-only preview configuration
+- [x] Health endpoint
+- [x] CI lint, typecheck, build, dan GHCR publishing
+- [ ] Dedicated Supabase project, migration execution, RLS integration tests
+- [ ] Owner account bootstrap against live Supabase
+- [ ] Public image upload
+- [ ] Public corrections workflow
+- [ ] HTTPS/domain activation
+- [ ] VPS deployment and live smoke test
+- [ ] Backup and monitoring
 
-Status verifikasi terakhir: lihat tab Actions untuk hasil CI pada commit terbaru. Skrip bootstrap role pemilik sudah tersedia, tetapi belum dijalankan terhadap proyek Supabase. Migration belum dijalankan ke proyek Supabase dan belum ada deployment produksi. `package-lock.json` sudah dikomit dan workflow CI berikutnya menggunakan `npm ci` untuk menguji instalasi yang terkunci.
+## Current deployment blockers
+
+- Supabase organization currently has two active Free projects. The platform returned a $0 project quote but rejected another project due to the active-project limit. No existing project was paused or modified.
+- VPS is known to be a SurferCloud Ubuntu server with Docker available; its public IP, exact OS release, SSH access details, and Nginx status still need verification.
+- Domain intentionally remains undecided. Until HTTPS is configured, the temporary Nginx config blocks owner login and admin routes.
+
+No production database migration or deployment has been claimed as complete until it has been executed and verified.

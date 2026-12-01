@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { signInAction } from "./actions";
+import Link from "next/link";
+import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Masuk Redaksi",
@@ -45,7 +46,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="auth-page">
       <section className="auth-panel">
-        <a className="auth-brand" href="/">TrustMe<span>.</span></a>
+        <Link className="auth-brand" href="/">TrustMe<span>.</span></Link>
         <p className="auth-eyebrow">RUANG REDAKSI</p>
         <h1>Masuk ke redaksi</h1>
         <p className="auth-description">
@@ -54,15 +55,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         {errorMessage ? <p className="auth-error" role="alert">{errorMessage}</p> : null}
 
-        <form action={signInAction} className="auth-form" noValidate>
-          <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder="nama@domain.com" />
-          <label htmlFor="password">Kata sandi</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={256} placeholder="Kata sandi akun" />
-          <button type="submit" disabled={!hasSupabaseConfig}>Masuk ke dashboard</button>
-        </form>
+        <LoginForm disabled={!hasSupabaseConfig} />
 
-        <a className="auth-back" href="/">← Kembali ke TrustMe</a>
+        <Link className="auth-back" href="/">← Kembali ke TrustMe</Link>
       </section>
     </main>
   );

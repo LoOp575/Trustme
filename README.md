@@ -43,13 +43,10 @@ npm run build
 1. Buat proyek Supabase untuk lingkungan development terlebih dahulu.
 2. Tinjau lalu jalankan migration `supabase/migrations/001_initial_schema.sql` pada proyek development, bukan langsung pada database produksi.
 3. Buat akun pemilik redaksi melalui Supabase Auth.
-4. Dari lingkungan administrasi tepercaya Supabase, atur `app_metadata` akun tersebut menjadi:
-
-```json
-{ "role": "owner" }
-```
-
-5. Keluar lalu masuk kembali agar sesi memperoleh klaim terbaru.
+4. Salin `.env.example` menjadi `.env.local`, lalu isi `SUPABASE_SERVICE_ROLE_KEY` dan `OWNER_EMAIL` dengan service-role key proyek development dan email akun pemilik yang sudah dibuat serta dikonfirmasi.
+5. Jalankan `npm run auth:make-owner`. Skrip server-side mencari akun berdasarkan email dan menetapkan `app_metadata.role = owner` melalui Supabase Admin API. Skrip tidak menampilkan atau menyimpan service-role key.
+6. Hapus `SUPABASE_SERVICE_ROLE_KEY` dan `OWNER_EMAIL` dari environment setelah role berhasil ditetapkan, atau simpan hanya di secret manager yang tepercaya. Jangan pernah menaruh service-role key di variabel `NEXT_PUBLIC_*`, kode browser, atau repository.
+7. Keluar lalu masuk kembali agar sesi memperoleh klaim terbaru.
 
 Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metadata`. Jangan menaruh service-role key di variabel `NEXT_PUBLIC_*` atau kode browser.
 
@@ -86,4 +83,4 @@ Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metada
 - [x] Sitemap dinamis dan metadata artikel
 - [ ] Backup, monitoring, dan deployment VPS
 
-Status verifikasi terakhir: GitHub Actions berhasil menjalankan ESLint, TypeScript typecheck, dan production build pada commit `9b68ddc`. Migration belum dijalankan ke proyek Supabase dan belum ada deployment produksi. `package-lock.json` sudah dikomit dan workflow CI berikutnya menggunakan `npm ci` untuk menguji instalasi yang terkunci.
+Status verifikasi terakhir: lihat tab Actions untuk hasil CI pada commit terbaru. Skrip bootstrap role pemilik sudah tersedia, tetapi belum dijalankan terhadap proyek Supabase. Migration belum dijalankan ke proyek Supabase dan belum ada deployment produksi. `package-lock.json` sudah dikomit dan workflow CI berikutnya menggunakan `npm ci` untuk menguji instalasi yang terkunci.

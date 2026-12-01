@@ -137,7 +137,7 @@ for each row execute function public.set_updated_at();
 
 -- Enforce the editorial publication gate at database level as defense in depth.
 create or replace function public.enforce_article_publish_requirements()
-returns trigger language plpgsql set search_path = public as $
+returns trigger language plpgsql set search_path = public as $$
 begin
   if new.status = 'published' then
     if length(trim(coalesce(new.excerpt, ''))) < 20 then
@@ -158,7 +158,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger articles_require_publication_evidence
 before insert or update of status, title, excerpt, content_md on public.articles
@@ -198,7 +198,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create trigger article_sources_keep_published_evidence
 before delete or update of article_id, verification on public.article_sources

@@ -2,7 +2,7 @@
 
 **Independent News. Evidence First.**
 
-TrustMe adalah portal berita independen Indonesia untuk berita orisinal, kurasi terverifikasi, investigasi, dan analisis berbasis data.
+Portal berita independen Indonesia untuk berita orisinal, kurasi terverifikasi, investigasi, dan analisis berbasis data.
 
 ## Stack
 
@@ -18,8 +18,9 @@ TrustMe adalah portal berita independen Indonesia untuk berita orisinal, kurasi 
 - Satu pemilik redaksi dengan akses admin.
 - Naskah baru disimpan sebagai draft.
 - Draft tidak ditampilkan di situs publik.
-- Artikel publik hanya dapat dibaca ketika statusnya `published` dan waktu publikasinya sudah tercapai.
-- Setiap artikel dirancang untuk menyimpan sumber rujukan dan riwayat revisi.
+- Artikel hanya dapat diterbitkan setelah memiliki ringkasan, isi, dan minimal satu sumber berstatus terverifikasi.
+- Setiap perubahan artikel membuat snapshot riwayat revisi melalui trigger database.
+- Sumber dan status verifikasi dikelola dari ruang redaksi.
 
 ## Local development
 
@@ -50,13 +51,15 @@ npm run build
 
 5. Keluar lalu masuk kembali agar sesi memperoleh klaim terbaru.
 
-Jangan pernah memberikan kemampuan kepada browser atau pengguna biasa untuk mengubah `app_metadata`. Jangan menaruh service-role key di variabel `NEXT_PUBLIC_*` atau kode browser.
+Jangan pernah memberi browser atau pengguna biasa kemampuan mengubah `app_metadata`. Jangan menaruh service-role key di variabel `NEXT_PUBLIC_*` atau kode browser.
 
 ## Security
 
 - Halaman `/admin` diperiksa melalui middleware dan layout server.
-- Server actions memeriksa kembali sesi dan role pemilik sebelum menulis data.
-- Supabase RLS tetap menjadi lapisan otorisasi database.
+- Server actions memeriksa kembali sesi dan role pemilik sebelum mutasi.
+- Supabase RLS menjadi lapisan otorisasi database.
+- URL sumber hanya menerima protokol HTTP/HTTPS.
+- Perubahan artikel disimpan dalam tabel `article_revisions`.
 - Jangan commit `.env.local`, password database, Supabase secret/service-role key, atau kredensial VPS.
 - Gunakan HTTPS dan jangan membuka port aplikasi Node.js secara langsung ke publik.
 
@@ -69,12 +72,16 @@ Jangan pernah memberikan kemampuan kepada browser atau pengguna biasa untuk meng
 - [x] Proteksi route admin
 - [x] Dashboard ringkasan redaksi
 - [x] Daftar artikel
-- [x] Pembuatan artikel sebagai draft
-- [ ] Edit artikel dan editor yang lebih nyaman
-- [ ] Pengelolaan sumber dan status verifikasi dari CMS
+- [x] Pembuatan draft
+- [x] Edit naskah dan kategori
+- [x] Tambah/hapus sumber
+- [x] Status verifikasi sumber
+- [x] Pemeriksaan syarat publikasi dan arsip
+- [ ] Halaman detail artikel publik dan halaman kategori
+- [ ] Editor Markdown dengan preview
 - [ ] Unggah media
-- [ ] Alur review dan publikasi
-- [ ] Halaman detail artikel publik dan sitemap dinamis
+- [ ] Pengelolaan koreksi dan revisi yang terlihat publik
+- [ ] Sitemap dinamis dan metadata artikel
 - [ ] Backup, monitoring, dan deployment VPS
 
-Belum ada migration yang dijalankan ke proyek Supabase dan belum ada deployment produksi. Build/lint/typecheck juga belum diverifikasi pada runner; lakukan pemeriksaan sebelum deploy.
+Belum ada migration yang dijalankan ke proyek Supabase dan belum ada deployment produksi. Build/lint/typecheck belum berhasil dijalankan pada runner karena koneksi GitHub/DNS tidak tersedia di lingkungan pemeriksaan ini. Jalankan pemeriksaan lokal sebelum deploy.

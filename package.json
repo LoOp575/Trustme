@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "auth:make-owner": "node scripts/make-owner.mjs"
+    "auth:make-owner": "node --env-file=.env.local scripts/make-owner.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",

@@ -28,7 +28,7 @@ export default async function NewArticlePage({ searchParams }: NewArticlePagePro
 
       {params.error && errorMessages[params.error] ? <p className="admin-error" role="alert">{errorMessages[params.error]}</p> : null}
 
-      <form action={createArticleAction} className="admin-editor-form">
+      <form action={createArticleAction} className="admin-editor-form" noValidate>
         <div className="admin-editor-main">
           <label htmlFor="title">Judul artikel</label>
           <input id="title" name="title" required minLength={5} maxLength={180} placeholder="Tulis judul yang jelas dan spesifik" />
